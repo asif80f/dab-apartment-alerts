@@ -28,6 +28,10 @@ def listings():
     response.raise_for_status()
  
     soup = BeautifulSoup(response.text, "html.parser")
+    print("HTTP status:", response.status_code)
+    print("Page title:", soup.title.get_text(strip=True) if soup.title else "None")
+    print("Page text preview:")
+    print(soup.get_text(" ", strip=True)[:3000])
  
     main = soup.find("main") or soup
  
