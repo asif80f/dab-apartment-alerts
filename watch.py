@@ -19,7 +19,10 @@ def listings():
     text = main.get_text("\n", strip=True)
     lines = [re.sub(r"\s+", " ", s).strip() for s in text.splitlines() if s.strip()]
     postcode = re.compile(r"\b\d{4}\s+[A-Za-zÆØÅæøå][\wÆØÅæøå -]+")
-    street = re.compile(r"\b(?:vej|gade|parken|vænget|all[eé]|stræde|boulevard|toften|haven|stien|plads|torv)\b", re.I)
+     street = re.compile(
+    r"\b[\wÆØÅæøå-]+(?:vej|gade|parken|vænget|all[eé]|stræde|boulevard|toften|haven|stien|plads|torv)\b",
+    re.I
+)
     number = re.compile(r"\b\d+[A-Za-z]?(?:\s*(?:st|[0-9]+)\.?\s*(?:tv|th))?\b", re.I)
     found = {}
     for i, line in enumerate(lines):
