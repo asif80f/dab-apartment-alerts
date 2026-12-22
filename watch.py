@@ -89,6 +89,10 @@ def main():
     seen.update(current)
     STATE.write_text(json.dumps(seen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-
 if __name__ == "__main__":
-    main()
+    if os.environ.get("TEST_EMAIL") == "1":
+        send_alert({
+            "test-apartment": "TEST ONLY - Gmail notification is working!"
+        })
+    else:
+        main()
