@@ -1,0 +1,42 @@
+name: Apartment watch
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apartment-watch
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Check apartments
+        run: python watch.py
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      - name: Save diagnostic if check failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
+      - name: Save listing history
+        run: |
+          if [ -n "$(git status --porcelain -- listings.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add listings.json
+            git commit -m "Update listing history"
+            git push
+          fi
