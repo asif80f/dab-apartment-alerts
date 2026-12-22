@@ -88,11 +88,6 @@ def main():
     # Retain all previously seen addresses to avoid re-alerting when listings reappear.
     seen.update(current)
     STATE.write_text(json.dumps(seen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
 if __name__ == "__main__":
-    if os.environ.get("TEST_EMAIL") == "1":
-        send_alert({
-            "test-apartment": "TEST ONLY - Gmail notification is working!"
-        })
-    else:
-        main()
+    main()
+
